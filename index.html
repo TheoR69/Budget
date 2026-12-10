@@ -83,12 +83,14 @@ button:active{transform:scale(.96)}
 @media(max-width:760px){.hero{grid-template-columns:1fr}}
 </style>
 <section class="band top"><div class="wrap">
+ <div class="hello" id="hello" hidden></div>
  <div class="mbar" id="mbar"><button id="prev" aria-label="Vorheriger Monat">‹</button><b id="mon"></b><button id="next" aria-label="Nächster Monat">›</button></div>
  <div class="view" data-v="home">
-  <div class="card">
-   <div class="hrow"><span class="mut">Übrig in diesem Monat</span><label class="sv"><span class="mut">Diskret</span><input type="checkbox" role="switch" id="disc"><i></i></label></div>
+  <div class="card" id="heroCard">
+   <div class="hrow"><span class="mut">Noch verfügbar</span><label class="sv"><span class="mut">Diskret</span><input type="checkbox" role="switch" id="disc"><i></i></label></div>
    <div class="peekhint" id="ph">Gedrückt halten zum Anzeigen</div>
    <div class="big num" id="left"></div>
+   <div class="use"><div class="track tbig"><i id="useBar"></i></div><div class="ul"><span id="useTxt"></span><span id="useDay"></span></div></div>
    <div class="kpis">
     <div><span class="mut">Einnahmen</span><b class="num" id="kIn"></b></div>
     <div><span class="mut">Ausgaben</span><b class="num" id="kOut"></b></div>
@@ -97,6 +99,7 @@ button:active{transform:scale(.96)}
    <p class="mut" id="hint" style="margin:14px 0 10px"></p>
    <div class="g2" style="margin:0"><button type="button" id="goSal" class="pri">+ Gehalt einrichten</button><button type="button" id="goFix">+ Fixkosten</button></div>
   </div>
+  <div class="card" style="margin-top:14px" id="tipsCard"><h2>Für dich</h2><ul class="tips" id="tips"></ul></div>
   <div class="card" style="margin-top:14px"><h2>Budgets im Monat</h2><div id="meters"></div></div>
   <div class="card" style="margin-top:14px"><div class="hrow" style="margin-bottom:4px"><h2 style="margin:0">Letzte Buchungen</h2><button type="button" class="lnk" data-go="tx">Alle</button></div><div id="recent"></div></div>
  </div>
@@ -106,6 +109,7 @@ button:active{transform:scale(.96)}
   <div id="list"></div>
  </div></div>
  <div class="view" data-v="ins" hidden>
+  <div class="card" style="margin-bottom:14px"><h2>Das fällt auf</h2><ul class="tips" id="tipsAll"></ul></div>
   <div class="tiles" id="ins"></div>
   <div class="card" style="margin-top:14px"><h2>Wohin das Geld geht</h2><div class="fig" id="pieBox"><svg id="pie" role="img" aria-label="Ausgaben nach Kategorie"></svg></div><ul class="leg" id="leg"></ul></div>
   <div class="card" style="margin-top:14px"><h2>Letzte 6 Monate</h2>
@@ -113,8 +117,20 @@ button:active{transform:scale(.96)}
    <div class="key mut"><span><span class="dot" style="background:var(--sky)"></span> Einnahmen</span><span><span class="dot" style="background:var(--pink)"></span> Ausgaben</span></div>
   </div>
  </div>
+ <div class="view" data-v="add" hidden>
+  <div class="addhead"><button type="button" class="lnk" id="sClose">‹ Abbrechen</button><b id="sTitle">Neuer Eintrag</b><button type="button" class="lnk" id="sSave" style="font-weight:700">Sichern</button></div>
+  <form id="f" class="card addform" autocomplete="off">
+   <div class="tog"><button type="button" id="tOut" aria-pressed="true">− Ausgabe</button><button type="button" id="tIn" aria-pressed="false">+ Einnahme</button></div>
+   <input id="fa" class="amt num" inputmode="decimal" placeholder="0,00 $" aria-label="Betrag" enterkeyhint="done" required>
+   <div class="chips" id="fc" role="group" aria-label="Kategorie"></div>
+   <div class="row2"><input id="fn" placeholder="Notiz (z. B. IGA Einkauf)" aria-label="Notiz"><input id="fd" type="date" aria-label="Datum"></div>
+   <div style="display:flex;gap:8px;margin-top:4px"><button class="pri" id="fs" style="flex:1;min-height:52px;font-size:18px">Hinzufügen</button><button type="button" id="fx" hidden>Abbrechen</button></div>
+
+ </form>
+ </div>
  <div class="view" data-v="more" hidden>
   <h1 class="ttl">Mehr</h1>
+  <div class="box"><h2>Profil</h2><form id="nf" class="g2" style="margin:0" autocomplete="off"><input id="nm" placeholder="Dein Name" aria-label="Dein Name" maxlength="30"><button class="pri">Speichern</button></form></div>
   <div class="box" id="fixBox"><h2>Gehalt &amp; laufende Kosten</h2><p class="mut" style="margin:-6px 0 12px;font-size:14px">Einmal eintragen – zählt dann automatisch an jedem Zahltag.</p><div id="fixList"></div>
    <form id="ff" autocomplete="off">
     <div class="tog" style="margin-top:12px"><button type="button" id="xOut" aria-pressed="true">− Fixkosten</button><button type="button" id="xIn" aria-pressed="false">+ Gehalt / Einnahme</button></div>
@@ -262,23 +278,26 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .tile.wide{grid-column:1/-1}
 .tile .v.txt{font-size:20px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:6px 0 4px}
 .good{color:var(--sky)}.bad{color:var(--pink)}
+.hello{font-size:15px;color:var(--mut);font-weight:600;margin:6px 0 -8px 4px}.hello[hidden]{display:none}
+.use{margin:2px 0 14px}.tbig{height:12px;margin:0}.tbig i{background:linear-gradient(90deg,#3d9bff,#30d158)}.tbig i.hot{background:linear-gradient(90deg,#ff9f0a,#ff453a)}
+.ul{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:6px}
+.tips{list-style:none;margin:0;padding:0}.tips li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.35}.tips li:last-child{border-bottom:0}
+.tips i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff}
+.tips .up{background:var(--pink)}.tips .dn{background:var(--sky)}.tips .in{background:var(--blue)}
+.addhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:6px 0 12px}.addhead b{font-size:18px}.addhead .lnk:first-child{justify-self:start}.addhead .lnk:last-child{justify-self:end}
+.addform{display:grid;gap:14px}.addform .amt{font-size:52px!important;text-align:center;min-height:80px}
+body.adding .tabbar,body.kb .tabbar{display:none}
+.hn{letter-spacing:0!important}
 </style>
-<div class="sheet-bg" id="sbg"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
- <div class="grab" id="grab"></div>
- <div class="shead"><b id="sTitle">Neuer Eintrag</b><button type="button" class="ib" id="sClose" aria-label="Schließen">✕</button></div>
- <form id="f" autocomplete="off">
-   <div class="tog"><button type="button" id="tOut" aria-pressed="true">− Ausgabe</button><button type="button" id="tIn" aria-pressed="false">+ Einnahme</button></div>
-   <input id="fa" class="amt num" inputmode="decimal" placeholder="0,00 $" aria-label="Betrag" enterkeyhint="done" required>
-   <div class="chips" id="fc" role="group" aria-label="Kategorie"></div>
-   <div class="row2"><input id="fn" placeholder="Notiz (z. B. IGA Einkauf)" aria-label="Notiz"><input id="fd" type="date" aria-label="Datum"></div>
-   <div style="display:flex;gap:8px"><button class="pri" id="fs" style="flex:1">Hinzufügen</button><button type="button" id="fx" hidden>Abbrechen</button></div>
-
- </form>
-</div>
 <div class="status" id="st" aria-live="polite"></div>
 <nav class="tabbar" id="tabbar" aria-label="Navigation"><button type="button" class="tab" data-go="home" aria-label="Start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Start</span></button><button type="button" class="tab" data-go="tx" aria-label="Buchungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span>Buchungen</span></button><button type="button" class="plus" id="tabAdd" aria-label="Neuer Eintrag">+</button><button type="button" class="tab" data-go="ins" aria-label="Insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span>Insights</span></button><button type="button" class="tab" data-go="more" aria-label="Mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5"/></svg><span>Mehr</span></button></nav>
 <div id="tour" class="tour" hidden><div class="spot" id="spot"></div><div class="tcard" id="tcard" role="dialog" aria-live="polite"><h3 id="tt"></h3><p id="td"></p><div class="nav"><span id="tn"></span><button type="button" id="tskip">Überspringen</button><button type="button" class="pri" id="tnext">Weiter</button></div></div></div>
+<div id="hi" class="lock" hidden><form id="hf" class="lockbox" autocomplete="off">
+ <h2>Wie heißt du?</h2>
+ <p class="mut" style="margin:0">Alles ist jetzt leer – ab hier sind es deine eigenen Zahlen. Dein Name bleibt nur auf diesem iPhone.</p>
+ <input id="hn" class="hn" placeholder="Name" aria-label="Name" maxlength="30" autocomplete="given-name">
+ <button class="pri">Los geht’s</button>
+</form></div>
 <div id="lock" class="lock"><form id="lf" class="lockbox" autocomplete="off">
  <h2 id="lt">Budget</h2>
  <p class="mut" id="lp" style="margin:0">Wird geladen…</p>
@@ -391,11 +410,49 @@ function countTo(el,to){
 }
 function renderTop(){
  $('#mon').textContent=mName(M);
- const T=totals(M),left=T.inc-T.out;
+ const T=totals(M),left=T.inc-T.out,[y,mo]=M.split('-').map(Number),dim=new Date(y,mo,0).getDate(),isNow=M===today().slice(0,7);
  countTo($('#left'),left);$('#left').classList.toggle('neg',left<0);
  $('#kIn').textContent=fm(T.inc);$('#kOut').textContent=fm(T.out);$('#kFix').textContent=fm(T.fix);
+ const pct=T.inc>0?T.out/T.inc*100:(T.out>0?100:0),bar=$('#useBar');
+ bar.style.width=Math.min(100,pct)+'%';bar.classList.toggle('hot',pct>85);
+ $('#useTxt').innerHTML=T.inc>0?`<span class="num">${esc(fm(T.out))}</span> von <span class="num">${esc(fm(T.inc))}</span> verwendet · ${Math.round(pct)} %`:(T.out>0?`<span class="num">${esc(fm(T.out))}</span> ausgegeben`:'');
+ const rest=dim-(isNow?+today().slice(8):0)+(isNow?1:0);
+ $('#useDay').innerHTML=isNow&&left>0&&T.inc>0?`≈ <span class="num">${esc(fm(left/Math.max(1,rest)))}</span> pro Tag bis Monatsende`:'';
+ const hasSal=S.fix.some(f=>f.t==='in');
+ $('#goSal').hidden=hasSal;$('#goSal').parentElement.style.gridTemplateColumns=hasSal?'1fr':'';$('#goFix').textContent=hasSal?'Gehalt & Fixkosten':'+ Fixkosten';
  const over=S.cats.filter(c=>!c.inc&&c.budget>0&&(T.by[c.id]||0)>c.budget);
- $('#hint').textContent=!S.fix.some(f=>f.t==='in')&&!T.inc?'Noch kein Gehalt drin – tippe auf „+ Gehalt einrichten“.':!T.inc&&!T.out?'Noch nichts eingetragen. Betrag eingeben, Kategorie antippen, fertig.':over.length?'Über Budget: '+over.map(c=>c.name).join(', '):left>=0?'Alle Budgets im grünen Bereich.':'Diesen Monat mehr ausgegeben als eingenommen.';
+ $('#hint').textContent=!hasSal&&!T.inc?'Noch kein Gehalt drin – tippe auf „+ Gehalt einrichten“.':!T.inc&&!T.out?'Noch nichts eingetragen – unten aufs + tippen.':over.length?'Über Budget: '+over.map(c=>c.name).join(', '):left>=0?'Alles im grünen Bereich.':'Diesen Monat mehr ausgegeben als eingenommen.';
+ const hl=$('#hello');if(S.name){const hr=new Date().getHours();hl.textContent=(hr<11?'Guten Morgen, ':hr<18?'Hallo, ':'Guten Abend, ')+S.name}hl.hidden=VIEW!=='home'||!S.name;
+}
+/* ---------- insight-sätze ---------- */
+function tipsFor(){
+ const out=[],T=totals(M),pm=addM(M,-1),P=totals(pm),isNow=M===today().slice(0,7),D=isNow?+today().slice(8):31;
+ const pmName=mName(pm,{month:'long'}),[y,mo]=M.split('-').map(Number),dim=new Date(y,mo,0).getDate();
+ const N=v=>`<span class="num">${esc(fm(v))}</span>`,add=(cls,ic,txt,w)=>out.push({cls,ic,txt,w});
+ // pro Kategorie: bis heute vs. gleicher Zeitraum im Vormonat
+ const sum=(m,c)=>S.tx.filter(t=>t.t==='out'&&t.c===c&&t.d.slice(0,7)===m&&+t.d.slice(8)<=D).reduce((s,t)=>s+t.a,0);
+ for(const c of S.cats.filter(c=>!c.inc)){
+  const a=sum(M,c.id),b=sum(pm,c.id);if(a<20&&b<20)continue;
+  if(b>0){const d=(a-b)/b;if(Math.abs(d)>=.1)add(d>0?'up':'dn',d>0?'↑':'↓',`Du hast ${isNow?'bisher ':''}${Math.round(Math.abs(d)*100)} % ${d>0?'mehr':'weniger'} für <b>${esc(c.name)}</b> ausgegeben als ${isNow?'zur gleichen Zeit ':''}im ${esc(pmName)}.`,Math.abs(d)*Math.max(a,b))}
+  else if(a>0)add('in','•',`Neu diesen Monat: ${N(a)} für <b>${esc(c.name)}</b>.`,a*.3);
+ }
+ for(const c of S.cats.filter(c=>!c.inc&&c.budget>0)){
+  const v=T.by[c.id]||0,p=v/c.budget;
+  if(p>1)add('up','!',`<b>${esc(c.name)}</b> ist ${N(v-c.budget)} über Budget.`,1e6);
+  else if(p>=.8)add('up','!',`Bei <b>${esc(c.name)}</b> sind nur noch ${N(c.budget-v)} übrig (${Math.round(p*100)} % verbraucht).`,5e5);
+ }
+ if(T.inc>0){
+  const q=(T.inc-T.out)/T.inc;
+  add(q>=.2?'dn':q<0?'up':'in',q>=0?'%':'!',q>=0?`Du sparst diesen Monat ${Math.round(q*100)} % deines Einkommens${q>=.2?' – stark!':'.'}`:`Du gibst diesen Monat mehr aus, als reinkommt.`,q<0?9e5:200);
+  if(isNow){const varOut=T.out-T.fix,prog=T.inc-(T.fix+varOut/Math.max(1,D)*dim);add(prog>=0?'dn':'up','→',`Wenn es so weitergeht, bleiben am Monatsende etwa ${N(prog)} übrig.`,prog<0?8e5:300)}
+ }
+ if(P.out>0&&T.out>0&&!isNow){const d=(T.out-P.out)/P.out;add(d>0?'up':'dn',d>0?'↑':'↓',`Insgesamt ${Math.round(Math.abs(d)*100)} % ${d>0?'mehr':'weniger'} ausgegeben als im ${esc(pmName)}.`,150)}
+ return out.sort((a,b)=>b.w-a.w);
+}
+function renderTips(){
+ const t=tipsFor(),li=x=>`<li><i class="${x.cls}">${x.ic}</i><span>${x.txt}</span></li>`;
+ $('#tips').innerHTML=t.length?t.slice(0,3).map(li).join(''):'<li><i class="in">i</i><span>Sobald ein paar Einträge da sind, siehst du hier, was auffällt.</span></li>';
+ $('#tipsAll').innerHTML=t.length?t.map(li).join(''):'<li><i class="in">i</i><span>Noch zu wenig Daten für Vergleiche.</span></li>';
 }
 function renderChips(){
  const cs=S.cats.filter(c=>!!c.inc===(type==='in'));
@@ -480,7 +537,7 @@ function renderCats(){
  const v=$('#qc').value;$('#qc').innerHTML='<option value="">Alle Kategorien</option>'+S.cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('#qc').value=v;
  $('#sampleBox').hidden=!S.sample;
 }
-function render(){renderTop();renderChips();renderCharts();renderList();renderIns();renderFix();renderCats()}
+function render(){renderTop();renderChips();renderCharts();renderList();renderIns();renderTips();renderFix();renderCats();if($('#nm')&&document.activeElement!==$('#nm'))$('#nm').value=S.name||''}
 
 /* ---------- löschen: zweimal tippen statt Rückgängig ---------- */
 function armed(b,lbl){
@@ -490,30 +547,28 @@ function armed(b,lbl){
  return false;
 }
 
-/* ---------- navigation & sheet ---------- */
-let VIEW='home';
+/* ---------- navigation & eintragen-seite ---------- */
+let VIEW='home',BACK='home';
 function go(v){
+ if(v==='add'&&VIEW!=='add')BACK=VIEW;
  VIEW=v;document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.v!==v);
  document.querySelectorAll('.tab').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- $('#mbar').hidden=v==='more';window.scrollTo({top:0,behavior:'auto'});
- try{sessionStorage.setItem('budget-view',v)}catch(e){}
+ $('#mbar').hidden=v==='more'||v==='add';$('#hello').hidden=v!=='home'||!(S&&S.name);
+ document.body.classList.toggle('adding',v==='add');window.scrollTo({top:0,behavior:'auto'});
+ try{if(v!=='add')sessionStorage.setItem('budget-view',v)}catch(e){}
  if(v==='ins')requestAnimationFrame(()=>drawPie(true));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}});
 function openSheet(edit){
- $('#sTitle').textContent=edit?'Eintrag ändern':'Neuer Eintrag';
- $('#sheet').classList.add('open');$('#sbg').classList.add('open');
+ $('#sTitle').textContent=edit?'Eintrag ändern':'Neuer Eintrag';go('add');
  try{$('#fa').focus({preventScroll:true})}catch(e){}
 }
-function closeSheet(){if(document.activeElement)document.activeElement.blur();$('#sheet').classList.remove('open');$('#sbg').classList.remove('open')}
+function closeSheet(){if(document.activeElement)document.activeElement.blur();go(BACK&&BACK!=='more'?BACK:'home')}
 $('#tabAdd').onclick=()=>{resetForm();openSheet(false)};
-$('#sbg').onclick=()=>{closeSheet();resetForm()};
 $('#sClose').onclick=()=>{closeSheet();resetForm()};
-{let y0=null;const g=$('#sheet');
- g.addEventListener('touchstart',e=>{y0=g.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
- g.addEventListener('touchmove',e=>{if(y0===null)return;const dy=e.touches[0].clientY-y0;if(dy>0){g.style.transition='none';g.style.transform=`translate(-50%,${dy}px)`}},{passive:true});
- g.addEventListener('touchend',e=>{if(y0===null)return;const dy=e.changedTouches[0].clientY-y0;g.style.transition='';g.style.transform='';y0=null;if(dy>90){closeSheet();resetForm()}});
-}
+$('#sSave').onclick=()=>$('#f').requestSubmit();
+document.addEventListener('focusin',e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&!/checkbox|color|file/.test(e.target.type))document.body.classList.add('kb')});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))document.body.classList.remove('kb')},60));
 
 /* ---------- eingaben ---------- */
 function resetForm(){editId=null;$('#fa').value='';$('#fn').value='';$('#fd').value=today().slice(0,7)===M?today():M+'-01';$('#fs').textContent='Hinzufügen';$('#fx').hidden=true}
@@ -575,14 +630,14 @@ $('#clr').onclick=e=>{if(!armed(e.currentTarget))return;S.tx=[];S.fix=[];S.sampl
 
 /* ---------- anleitung beim ersten Mal ---------- */
 const STEPS=[
- {v:'home',el:'#goSal',t:'1. Trag dein Gehalt ein',d:'Tipp hier drauf: Betrag, wie oft es kommt (z. B. alle 2 Wochen) und wann. Danach zählt es jeden Zahltag automatisch.'},
- {el:'#tabAdd',t:'2. Ausgaben & Einnahmen',d:'Tipp aufs blaue Plus: Betrag eintippen, „− Ausgabe“ oder „+ Einnahme“ wählen, Kategorie antippen, „Hinzufügen“. Fertig – dauert 5 Sekunden.'},
- {v:'home',el:'#left',t:'3. Was übrig ist',d:'Hier siehst du sofort, wie viel diesen Monat noch übrig ist. Wird es pink, ist mehr raus als rein.'},
+ {v:'home',el:'#heroCard',t:'1. Dein Monat auf einen Blick',d:'Das hier sind Beispielzahlen. Oben steht, was noch verfügbar ist, der Balken zeigt, wie viel schon verwendet ist – und wie viel du pro Tag noch ausgeben kannst.'},
+ {el:'#tabAdd',t:'2. Eintragen',d:'Tipp aufs Plus: Betrag, Ausgabe oder Einnahme, Kategorie – fertig. Geht in 5 Sekunden.'},
+ {v:'home',el:'#tipsCard',t:'3. Für dich',d:'Hier stehen kurze Hinweise, z. B. „10 % mehr für Lebensmittel als im letzten Monat“ oder wenn ein Budget fast aufgebraucht ist.'},
  {v:'home',el:'.sv',t:'4. Diskret-Modus',d:'Schalter an: Alle Beträge werden unscharf. Finger auf den Bildschirm halten zeigt sie – loslassen versteckt sie wieder.'},
- {v:'ins',el:'#ins',t:'5. Insights',d:'Unten auf „Insights“: Sparquote, Vergleich zum Vormonat, Prognose fürs Monatsende und der Ring, wohin das Geld geht. '},
- {v:'home',el:'#meters',t:'6. Budgets',d:'Setz unter „Mehr“ → „Kategorien & Budgets“ ein Limit, z. B. 400 $ für Lebensmittel. Der Balken zeigt, wie viel noch geht.'},
- {v:'more',el:'#fixBox',t:'7. Fixkosten',d:'Miete, Handy, Abos einmal hier eintragen – sie laufen jeden Monat automatisch mit.'},
- {v:'tx',el:'#list',t:'8. Alle Buchungen',d:'Hier steht alles sortiert nach Datum. ✎ zum Ändern, ✕ zweimal tippen zum Löschen. Viel Erfolg beim Sparen!'}
+ {v:'home',el:'#meters',t:'5. Budgets',d:'Pro Kategorie ein Limit setzen (unter „Mehr“). Der Balken zeigt, wie viel noch geht.'},
+ {v:'ins',el:'#ins',t:'6. Insights',d:'Sparquote, Vergleich zum Vormonat, Prognose fürs Monatsende und wohin das Geld geht.'},
+ {v:'more',el:'#fixBox',t:'7. Gehalt & Fixkosten',d:'Gehalt, Miete, Handy, Abos einmal eintragen – sie zählen jeden Monat automatisch mit.'},
+ {v:'home',el:'#heroCard',t:'Fertig!',d:'Gleich werden die Beispielzahlen gelöscht und du startest mit deinen eigenen. Viel Erfolg beim Sparen!'}
 ];
 let ti=-1;
 function placeTour(){
@@ -603,10 +658,27 @@ function showStep(i){
  placeTour();setTimeout(placeTour,120);
 }
 function startTour(){if(document.activeElement)document.activeElement.blur();$('#tour').hidden=false;showStep(0)}
-function endTour(){ti=-1;go('home');$('#tour').hidden=true;try{localStorage.setItem('budget-tour','1')}catch(e){}window.scrollTo({top:0,behavior:'smooth'})}
+function endTour(){ti=-1;go('home');$('#tour').hidden=true;try{localStorage.setItem('budget-tour','1')}catch(e){}window.scrollTo({top:0,behavior:'smooth'});if(S&&S.sample)clearSample();if(S&&!S.name)showName()}
 $('#tnext').onclick=()=>showStep(ti+1);$('#tskip').onclick=endTour;$('#tourAgain').onclick=startTour;
 addEventListener('resize',placeTour);addEventListener('scroll',placeTour,{passive:true});
-function maybeTour(){let done=false;try{done=!!localStorage.getItem('budget-tour')}catch(e){}if(!done)setTimeout(startTour,400)}
+function maybeTour(){let done=false;try{done=!!localStorage.getItem('budget-tour')}catch(e){}if(S.sample||!done)setTimeout(startTour,400);else if(!S.name)showName()}
+/* ---------- beispieldaten fürs erste Mal ---------- */
+function makeSample(){
+ const m0=today().slice(0,7),ms=[addM(m0,-2),addM(m0,-1),m0],td=+today().slice(8),has=id=>S.cats.some(c=>c.id===id);
+ const T=[[2,88.4,'essen','IGA Einkauf'],[4,6.75,'resto','Café'],[6,42.1,'resto','Restaurant'],[8,59.99,'shopping','Pullover'],[9,63.45,'essen','Maxi'],[12,28,'freizeit','Kino'],[14,18.2,'gesund','Apotheke'],[16,16.4,'transport','Uber'],[18,95.2,'essen','Costco'],[21,34.5,'resto','Sushi'],[24,120,'shopping','Schuhe'],[27,71.3,'essen','IGA Einkauf']];
+ const tx=[];let n=0;
+ ms.forEach((m,k)=>{T.forEach(([d,a,c,no],i)=>{if(!has(c))return;if(k===2&&d>td)return;const f=k===0?.92:k===1?1.08:1;tx.push({id:'s'+(n++),d:m+'-'+pad(d),a:Math.round(a*f*(1+((i*7+k*3)%5-2)/20)*100)/100,t:'out',c,n:no})})});
+ if(has('einsonst'))tx.push({id:'s'+(n++),d:ms[1]+'-11',a:40,t:'in',c:'einsonst',n:'Verkauf Marketplace'});
+ const st=ms[0]+'-01',fx=[['Miete',1250,'out','wohnen','m'],['Handy & Internet',85,'out','abos','m'],['Streaming',22,'out','abos','m'],['OPUS Monatskarte',97,'out','transport','m'],['Gehalt',1600,'in','gehalt','2w']].filter(x=>has(x[3])).map((x,i)=>({id:'sf'+i,n:x[0],a:x[1],t:x[2],c:x[3],e:x[4],start:x[4]==='2w'?ms[0]+'-05':st}));
+ const B={essen:400,resto:150,shopping:150,freizeit:120,transport:150,gesund:60};
+ S.cats.forEach(c=>{if(B[c.id])c.budget=B[c.id]});
+ return{tx,fix:fx,sample:true};
+}
+function clearSample(){S.tx=[];S.fix=[];S.sample=false;S.cats.forEach(c=>c.budget=0);try{sessionStorage.removeItem('budget-left')}catch(e){}shown=null;commit('Beispieldaten gelöscht')}
+/* ---------- name ---------- */
+function showName(){$('#hi').hidden=false;$('#hn').value='';setTimeout(()=>$('#hn').focus(),60)}
+$('#hf').onsubmit=e=>{e.preventDefault();const n=$('#hn').value.trim().slice(0,30);if(!n){$('#hn').focus();return}S.name=n;$('#hi').hidden=true;document.activeElement.blur();commit('Willkommen, '+n+'!')};
+$('#nf').onsubmit=e=>{e.preventDefault();const n=$('#nm').value.trim().slice(0,30);S.name=n||undefined;document.activeElement.blur();commit(n?'Name gespeichert':'Name entfernt')};
 
 /* ---------- diskret ---------- */
 const disc=$('#disc');let ptimer=null;
@@ -683,6 +755,7 @@ $('#lf').onsubmit=async e=>{
    if(c.length<6){$('#le').textContent='Mindestens 6 Zeichen';return}
    if(c!==$('#l2').value){$('#le').textContent='Codes stimmen nicht überein';return}
    SALT=crypto.getRandomValues(new Uint8Array(16));ITER=310000;KEY=await derive(c,SALT,ITER);await remember();
+   if(mode==='setup'&&!S.tx.length&&!S.fix.length)Object.assign(S,makeSample());
    openApp();commit(mode==='setup'?'Verschlüsselt und gespeichert':'Neuer Code gespeichert');clearTimeout(timer);save();
   }
  }finally{$('#lb').disabled=false}
