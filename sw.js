@@ -1,5 +1,5 @@
 // Offline-Speicher für die Budget-App. Bei einem Update die Nummer erhöhen.
-const CACHE = 'budget-v6';
+const CACHE = 'budget-v7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
