@@ -145,7 +145,7 @@ button:active{transform:scale(.96)}
     <select id="xe" aria-label="Wie oft"><option value="m">jeden Monat</option><option value="2w">alle 2 Wochen</option><option value="w">jede Woche</option><option value="sm">2× im Monat (15. und Monatsende)</option><option value="y">einmal im Jahr</option></select>
     <label class="mut" style="font-size:14px;display:block;margin-top:10px">Erste / nächste Zahlung am</label>
     <input id="xd" type="date" aria-label="Erste Zahlung am">
-    <div class="g2"><select id="xc" aria-label="Kategorie"></select><button class="pri">Speichern</button></div>
+    <div class="g2"><select id="xc" aria-label="Kategorie"></select><button class="pri" id="xs">Speichern</button></div><button type="button" id="xcancel" class="lnk" hidden>Abbrechen</button>
    </form>
   </div>
   <div class="box"><h2>Kategorien &amp; Budgets</h2><p class="mut" style="margin:-6px 0 12px;font-size:14px">Monatsbudget eintragen – 0 heißt kein Limit.</p><div id="catList"></div>
@@ -229,7 +229,7 @@ input,select{border-radius:16px;background-color:var(--fill);box-shadow:inset 0 
 .lock{background:transparent;-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px)}
 .lockbox input{background:var(--fill)}
 .spot{border-radius:28px}
-.ci{grid-template-columns:36px minmax(0,1fr) 110px 40px}
+.ci{grid-template-columns:36px minmax(0,1fr) 110px 40px}.cname{background:none!important;box-shadow:none!important;padding:4px 0;min-height:36px;border-radius:0;border-bottom:1px dashed var(--line);font-size:17px}
 .sw{position:relative;display:block;width:30px;height:30px;border-radius:50%;justify-self:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),inset 0 2px 3px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.15);cursor:pointer}
 .sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;min-height:0;padding:0}
 /* Diskret */
@@ -560,12 +560,12 @@ function renderFix(){
  const f=S.fix.slice().sort((a,b)=>(a.t>b.t?-1:a.t<b.t?1:0)||perM(b)-perM(a));
  const E={m:tr('jeden Monat'),w:tr('jede Woche'),'2w':tr('alle 2 Wochen'),sm:tr('2× im Monat'),y:tr('jährlich')};
  const sum=S.fix.filter(x=>x.t==='out').reduce((s,x)=>s+perM(x),0),sin=S.fix.filter(x=>x.t==='in').reduce((s,x)=>s+perM(x),0);
- $('#fixList').innerHTML=(f.length?f.map(x=>{const c=catOf(x.c);return `<div class="it"><span class="dot" style="background:${col(c.color)}"></span><span>${esc(x.n)}<small class="mut" style="display:block;font-size:13px">${esc(E[x.e]||'')} · ${esc(tr('nächste {d}',{d:shortD(nextPay(x))}))}${x.e!=='m'?' · <span class="num">≈ '+esc(fm(perM(x)))+tr('/Monat')+'</span>':''}</small></span><span class="num ${x.t==='in'?'pos':''}">${x.t==='in'?'+':'−'}${esc(fm(x.a))}</span><button class="ib" data-fd="${esc(x.id)}" aria-label="${tr('Löschen')}">✕</button></div>`}).join('')+`<p class="mut" style="margin:10px 0 0">${tr('Im Schnitt pro Monat: {a} rein, {b} fix raus',{a:`<b class="num pos">+${esc(fm(sin))}</b>`,b:`<b class="num" style="color:var(--ink)">−${esc(fm(sum))}</b>`})}</p>`:'<p class="empty" style="padding:6px 0">'+tr('Noch nichts eingetragen. Oben „+ Gehalt / Einnahme“ antippen für das Gehalt, „− Fixkosten“ für Miete, Handy, Abos.')+'</p>');
+ $('#fixList').innerHTML=(f.length?f.map(x=>{const c=catOf(x.c);return `<div class="it"><span class="dot" style="background:${col(c.color)}"></span><span>${esc(x.n)}<small class="mut" style="display:block;font-size:13px">${esc(E[x.e]||'')} · ${esc(tr('nächste {d}',{d:shortD(nextPay(x))}))}${x.e!=='m'?' · <span class="num">≈ '+esc(fm(perM(x)))+tr('/Monat')+'</span>':''}</small></span><span class="num ${x.t==='in'?'pos':''}">${x.t==='in'?'+':'−'}${esc(fm(x.a))}</span><button class="ib" data-fe="${esc(x.id)}" aria-label="${tr('Bearbeiten')}">✎</button><button class="ib" data-fd="${esc(x.id)}" aria-label="${tr('Löschen')}">✕</button></div>`}).join('')+`<p class="mut" style="margin:10px 0 0">${tr('Im Schnitt pro Monat: {a} rein, {b} fix raus',{a:`<b class="num pos">+${esc(fm(sin))}</b>`,b:`<b class="num" style="color:var(--ink)">−${esc(fm(sum))}</b>`})}</p>`:'<p class="empty" style="padding:6px 0">'+tr('Noch nichts eingetragen. Oben „+ Gehalt / Einnahme“ antippen für das Gehalt, „− Fixkosten“ für Miete, Handy, Abos.')+'</p>');
  const t=xType;$('#xOut').setAttribute('aria-pressed',t==='out');$('#xIn').setAttribute('aria-pressed',t==='in');$('#xn').placeholder=t==='in'?tr('Name (z. B. Gehalt)'):tr('Name (z. B. Miete)');
  const keep=$('#xc').value;$('#xc').innerHTML=S.cats.filter(c=>!!c.inc===(t==='in')).map(c=>`<option value="${esc(c.id)}">${esc(cn(c))}</option>`).join('');if([...$('#xc').options].some(o=>o.value===keep))$('#xc').value=keep;
 }
 function renderCats(){
- const row=c=>`<div class="ci"><label class="sw" style="background:${col(c.color)}"><input type="color" value="${col(c.color)}" data-cc="${esc(c.id)}" aria-label="${tr('Farbe ')}${esc(cn(c))}"></label><span>${esc(cn(c))}</span>${c.inc?'<span class="mut" style="font-size:14px">'+tr('Einnahme')+'</span>':`<input inputmode="decimal" class="num" value="${c.budget?esc(String(c.budget).replace('.',',')):''}" placeholder="${tr('Budget')}" data-cb="${esc(c.id)}" aria-label="Budget ${esc(cn(c))}">`}<button class="ib" data-cd="${esc(c.id)}" aria-label="${tr('Kategorie löschen')}">✕</button></div>`;
+ const row=c=>`<div class="ci"><label class="sw" style="background:${col(c.color)}"><input type="color" value="${col(c.color)}" data-cc="${esc(c.id)}" aria-label="${tr('Farbe ')}${esc(cn(c))}"></label><input class="cname" data-cn="${esc(c.id)}" value="${esc(cn(c))}" aria-label="Name">${c.inc?'<span class="mut" style="font-size:14px">'+tr('Einnahme')+'</span>':`<input inputmode="decimal" class="num" value="${c.budget?esc(String(c.budget).replace('.',',')):''}" placeholder="${tr('Budget')}" data-cb="${esc(c.id)}" aria-label="Budget ${esc(cn(c))}">`}<button class="ib" data-cd="${esc(c.id)}" aria-label="${tr('Kategorie löschen')}">✕</button></div>`;
  $('#catList').innerHTML=S.cats.filter(c=>!c.inc).map(row).join('')+'<h3 style="margin:14px 0 8px">'+tr('Einnahmen')+'</h3>'+S.cats.filter(c=>c.inc).map(row).join('');
  const v=$('#qc').value;$('#qc').innerHTML='<option value="">Alle Kategorien</option>'+S.cats.map(c=>`<option value="${esc(c.id)}">${esc(cn(c))}</option>`).join('');$('#qc').value=v;
  $('#sampleBox').hidden=!S.sample;
@@ -628,21 +628,28 @@ $('#list').onclick=$('#recent').onclick=e=>{
 };
 $('#xOut').onclick=()=>{xType='out';renderFix()};
 $('#xIn').onclick=()=>{xType='in';renderFix()};
+let editFix=null;
+function resetFixForm(){editFix=null;$('#xn').value='';$('#xa').value='';$('#xs').textContent=tr('Speichern');$('#xcancel').hidden=true}
+function startFixEdit(x){editFix=x.id;xType=x.t;renderFix();$('#xn').value=x.n;$('#xa').value=String(x.a).replace('.',',');$('#xe').value=x.e||'m';$('#xd').value=x.start||today();$('#xc').value=x.c;$('#xs').textContent=tr('Änderung speichern');$('#xcancel').hidden=false;$('#fixBox').scrollIntoView({behavior:'smooth',block:'start'})}
+$('#xcancel').onclick=()=>{resetFixForm()};
 $('#ff').onsubmit=e=>{
  e.preventDefault();const a=num($('#xa').value),n=$('#xn').value.trim().slice(0,60);
  if(!n){$('#xn').focus();return}if(!(a>0)){$('#xa').focus();return}if(!$('#xc').value)return;
  const start=/^\d{4}-\d{2}-\d{2}$/.test($('#xd').value)?$('#xd').value:today();
- S.fix.push({id:uid(),n,a,t:xType,c:$('#xc').value,e:$('#xe').value,start});
- $('#xn').value='';$('#xa').value='';document.activeElement.blur();commit(n+tr(' gespeichert – zählt ab ')+shortD(start));
+ const rec={n,a,t:xType,c:$('#xc').value,e:$('#xe').value,start};
+ const i=editFix?S.fix.findIndex(x=>x.id===editFix):-1;
+ if(i>=0)S.fix[i]={...S.fix[i],...rec};else S.fix.push({id:uid(),...rec});
+ resetFixForm();document.activeElement.blur();commit(n+tr(' gespeichert – zählt ab ')+shortD(start));
 };
-const goFix=t=>{xType=t;renderFix();if(t==='in'){$('#xe').value='2w';if(!$('#xn').value)$('#xn').value=tr('Gehalt')}else $('#xe').value='m';$('#xd').value=today();$('#fixBox').scrollIntoView({behavior:'smooth',block:'start'})};
+const goFix=t=>{resetFixForm();xType=t;renderFix();if(t==='in'){$('#xe').value='2w';if(!$('#xn').value)$('#xn').value=tr('Gehalt')}else $('#xe').value='m';$('#xd').value=today();$('#fixBox').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#goSal').onclick=()=>{go('more');goFix('in')};$('#goFix').onclick=()=>{go('more');goFix('out')};
 /* iPhone: Tippen ins Leere schließt die Tastatur */
 document.addEventListener('touchstart',e=>{const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&!e.target.closest('input,select,textarea,button,label'))a.blur()},{passive:true});
 document.addEventListener('mousedown',e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!e.target.closest('input,select,textarea,button,label'))a.blur()});
-$('#fixList').onclick=e=>{const b=e.target.closest('[data-fd]');if(!b||!armed(b))return;const i=S.fix.findIndex(x=>x.id===b.dataset.fd);if(i<0)return;const [r]=S.fix.splice(i,1);commit(r.n+tr(' entfernt'))};
+$('#fixList').onclick=e=>{const fe=e.target.closest('[data-fe]');if(fe){const x=S.fix.find(y=>y.id===fe.dataset.fe);if(x)startFixEdit(x);return}const b=e.target.closest('[data-fd]');if(!b||!armed(b))return;const i=S.fix.findIndex(x=>x.id===b.dataset.fd);if(i<0)return;const [r]=S.fix.splice(i,1);commit(r.n+tr(' entfernt'))};
 $('#catList').onchange=e=>{
- const cb=e.target.dataset.cb,cc=e.target.dataset.cc;
+ const cb=e.target.dataset.cb,cc=e.target.dataset.cc,cnm=e.target.dataset.cn;
+ if(cnm!==undefined){const c=S.cats.find(x=>x.id===cnm);if(c){const n=e.target.value.trim().slice(0,40);if(!n){e.target.value=cn(c);return}c.name=n;commit(tr('Gespeichert'))}return}
  if(cb){const c=S.cats.find(x=>x.id===cb);if(c){const v=num(e.target.value||'0');c.budget=v>0?v:0;commit(tr('Budget für ')+cn(c)+tr(' gespeichert'))}}
  if(cc){const c=S.cats.find(x=>x.id===cc);if(c){c.color=col(e.target.value);commit()}}
 };
