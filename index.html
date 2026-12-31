@@ -74,7 +74,7 @@ button:active{transform:scale(.96)}
 .big{font-weight:700;font-size:clamp(42px,8vw,64px);line-height:1.05;letter-spacing:-.03em;margin:2px 0 14px;font-family:ui-rounded,-apple-system,system-ui,sans-serif}
 .big.neg{color:var(--pink)}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kpis div{background:var(--fill);border-radius:10px;padding:8px 10px;font-size:13px}.kpis div{min-width:0}.kpis b{display:block;font-size:clamp(14px,4.1vw,17px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpis div{background:var(--fill);border-radius:10px;padding:8px 10px;font-size:13px}.kpis div{min-width:0}.kpis b{display:block;font-size:clamp(12px,3.5vw,16px);font-weight:600;white-space:nowrap;letter-spacing:-.02em}.kpis>div{padding-left:8px!important;padding-right:6px!important}
 .add{display:grid;gap:12px}
 .tog{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--fill);border-radius:10px;padding:2px}
 .tog button{min-height:36px;border-radius:8px;background:none;color:var(--ink);font-size:15px}
@@ -581,7 +581,7 @@ function renderCats(){
  const v=$('#qc').value;$('#qc').innerHTML='<option value="">'+tr('Alle Kategorien')+'</option>'+S.cats.map(c=>`<option value="${esc(c.id)}">${esc(cn(c))}</option>`).join('');$('#qc').value=v;
  $('#sampleBox').hidden=!S.sample;
 }
-function render(){if($('#cur'))$('#cur').value=curN();$('#fa').placeholder=fm(0);renderTop();renderChips();renderCharts();renderList();renderIns();renderTips();renderFix();renderCats();if($('#nm')&&document.activeElement!==$('#nm'))$('#nm').value=S.name||''}
+function render(){if($('#pigcard'))renderPig();if($('#cur'))$('#cur').value=curN();$('#fa').placeholder=fm(0);renderTop();renderChips();renderCharts();renderList();renderIns();renderTips();renderFix();renderCats();if($('#nm')&&document.activeElement!==$('#nm'))$('#nm').value=S.name||''}
 
 /* ---------- löschen: zweimal tippen statt Rückgängig ---------- */
 function armed(b,lbl){
@@ -795,7 +795,7 @@ function showLock(m){
  $('#l1').value='';$('#l2').value='';$('#le').textContent='';$('#lock').hidden=false;
  setTimeout(()=>$('#l1').focus(),50);
 }
-function openApp(){$('#lock').hidden=true;try{const m=sessionStorage.getItem('budget-m');if(m)M=m}catch(e){}resetForm();render();let v='home';try{v=sessionStorage.getItem('budget-view')||'home'}catch(e){}go(v);maybeTour()}
+function openApp(){$('#lock').hidden=true;try{const m=sessionStorage.getItem('budget-m');if(m)M=m}catch(e){}resetForm();render();let v='home';try{v=sessionStorage.getItem('budget-view')||'home'}catch(e){}go(v);maybeTour();setTimeout(pigCheck,900)}
 $('#lf').onsubmit=async e=>{
  e.preventDefault();const c=$('#l1').value;$('#le').textContent='';
  if(!window.crypto||!crypto.subtle){$('#le').textContent=tr('Dieser Browser kann nicht verschlüsseln.');return}
@@ -820,12 +820,133 @@ $('#lockNow').onclick=async()=>{if(pending){clearTimeout(timer);await save()}for
 
 document.querySelectorAll('.langb').forEach(b=>b.onclick=()=>{try{localStorage.setItem('budget-lang',b.dataset.lang)}catch(e){}location.reload()});
 $('#lng').value=LANG;
-document.querySelector('.view[data-v="more"]').insertAdjacentHTML('beforeend','<p class="mut" style="text-align:center;font-size:13px">Version 9</p>');
+document.querySelector('.view[data-v="more"]').insertAdjacentHTML('beforeend','<p class="mut" style="text-align:center;font-size:13px">Version 10</p>');
 $('#acc').value=document.documentElement.dataset.acc;
 $('#acc').onchange=()=>{const v=$('#acc').value;try{localStorage.setItem('budget-acc',v)}catch(e){}document.documentElement.dataset.acc=v};
 $('#cur').onchange=()=>{if(!S)return;S.cur=CURS.includes($('#cur').value)?$('#cur').value:'CAD';$('#fa').placeholder=fm(0);render();commit(tr('Gespeichert'))};
 $('#lng').onchange=async()=>{if(pending){clearTimeout(timer);await save()}try{localStorage.setItem('budget-lang',$('#lng').value)}catch(e){}status(tr('Wird neu geladen…'));setTimeout(()=>location.reload(),150)};
 $('#fa').placeholder=fm(0);
+/* ---------- Sparschwein ---------- */
+Object.assign(DICT,{"Sparschwein":["Piggy bank","Tirelire"],"Im Sparschwein":["In the piggy bank","Dans la tirelire"],"Antippen zum Reinschauen":["Tap to look inside","Touche pour regarder"],"Diese Woche":["This week","Cette semaine"],"Diesen Monat":["This month","Ce mois-ci"],"Sparziel":["Savings goal","Objectif"],"{p} % vom Sparziel":["{p}% of your goal","{p} % de l’objectif"],"Münzen einwerfen":["Drop in coins","Ajouter des pièces"],"Schließen":["Close","Fermer"],"Verlauf":["History","Historique"],"Noch leer. Wirf die erste Münze ein!":["Still empty. Drop in your first coin!","Encore vide. Mets ta première pièce !"],"Selbst eingeworfen":["Added by you","Ajouté par toi"],"Wie viel hast du gestern wirklich gespart?":["How much did you really save yesterday?","Combien as-tu vraiment économisé hier ?"],"Wie viel hast du letzte Woche wirklich gespart?":["How much did you really save last week?","Combien as-tu vraiment économisé la semaine dernière ?"],"Wie viel hast du im {m} wirklich gespart?":["How much did you really save in {m}?","Combien as-tu vraiment économisé en {m} ?"],"Wie viel legst du wirklich weg?":["How much are you really putting aside?","Combien mets-tu vraiment de côté ?"],"Laut App wäre übrig: {a}":["According to the app, left over: {a}","Selon l’app, il reste : {a}"],"Schon im Schwein für diese Zeit: {a}. Trag die Gesamtsumme ein, es wird nichts doppelt gezählt.":["Already in the pig for this period: {a}. Enter the total, nothing is counted twice.","Déjà dans la tirelire pour cette période : {a}. Entre le total, rien n’est compté deux fois."],"Ins Schwein":["Into the pig","Dans la tirelire"],"Später":["Later","Plus tard"],"Betrag":["Amount","Montant"],"Gib einen Betrag ein (0 geht auch).":["Enter an amount (0 is fine).","Entre un montant (0 est possible)."],"Korrektur":["Correction","Correction"]});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pigcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:14px;color:inherit;cursor:pointer}
+.pigcard svg{width:96px;flex:none}.pigcard b{display:block;font-size:26px}.pigcard span{display:block}
+.pigov{position:fixed;inset:0;z-index:18;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 30px)}
+.pigov[hidden]{display:none}.pigin{width:min(440px,100%);margin:0 auto;display:grid;gap:12px;text-align:center}
+.pigbig{width:min(300px,80%);margin:0 auto}.pigbig.boing{animation:boing .5s}
+@keyframes boing{30%{transform:scale(1.08,.92)}60%{transform:scale(.95,1.06)}}
+.pigsum{font-size:44px;font-weight:700}
+.pigrow{display:flex;align-items:center;gap:8px;text-align:left;border-bottom:1px solid var(--line);padding:6px 0}.pigrow>span:first-child{flex:1;min-width:0}
+.pigq{z-index:19;display:grid;place-items:center}.pigq[hidden]{display:none}.pigq input{font-size:28px!important;text-align:center}
+.coin{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;z-index:60;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffcb2f 55%,#d99100);border:2px solid #b97a00;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.fillr{transition:transform 1.2s cubic-bezier(.3,1.2,.4,1)}
+@media (prefers-reduced-motion:reduce){.pigbig.boing{animation:none}.fillr{transition:none}}
+</style>`);
+const pigSVG=id=>`<svg viewBox="0 0 200 160" aria-hidden="true"><defs><clipPath id="${id}"><ellipse cx="96" cy="86" rx="70" ry="54"/></clipPath></defs>
+<path d="M27 80q-18-4-12-16t12 0" fill="none" stroke="#f07c9b" stroke-width="6" stroke-linecap="round"/>
+<g fill="#f07c9b"><rect x="50" y="122" width="22" height="30" rx="8"/><rect x="118" y="122" width="22" height="30" rx="8"/><path d="M118 46l26-30 10 40z"/></g>
+<ellipse cx="96" cy="86" rx="70" ry="54" fill="#ffb3c6"/>
+<g clip-path="url(#${id})"><g class="fillr"><rect x="20" y="0" width="160" height="120" fill="#ffc72e"/><path d="M20 0q20-8 40 0t40 0 40 0 40 0v8H20z" fill="#ffe27a"/></g></g>
+<ellipse cx="96" cy="86" rx="70" ry="54" fill="none" stroke="#f07c9b" stroke-width="4"/>
+<rect x="72" y="38" width="44" height="8" rx="4" fill="#8a3550"/>
+<ellipse cx="166" cy="90" rx="22" ry="20" fill="#ff98b2" stroke="#f07c9b" stroke-width="3"/><circle cx="160" cy="90" r="4" fill="#8a3550"/><circle cx="174" cy="90" r="4" fill="#8a3550"/>
+<circle cx="140" cy="68" r="5" fill="#4a1c2b"/></svg>`;
+const dShift=(s,k)=>new Date((dn(s)+k)*864e5).toISOString().slice(0,10);
+const weekStart=s=>dShift(s,-((new Date(dn(s)*864e5).getUTCDay()+6)%7));
+const r2=v=>Math.round(v*100)/100;
+const pig=()=>S.pig||(S.pig={since:today(),goal:500,log:[],seen:{}});
+const pigTotal=()=>r2(pig().log.reduce((s,x)=>s+x.a,0));
+const pigIn=(from,to)=>r2(pig().log.filter(x=>{const d=x.k==='w'?x.from:x.to;return d>=from&&d<=to}).reduce((s,x)=>s+x.a,0));
+/* was laut Einträgen an einem Tag übrig blieb: Tagesbudget minus variable Ausgaben */
+function dayLeft(d){const m=d.slice(0,7),T=totals(m),[y,mo]=m.split('-').map(Number);if(!T.inc)return 0;return(T.inc-T.fix)/new Date(y,mo,0).getDate()-S.tx.filter(t=>t.t==='out'&&t.d===d).reduce((s,t)=>s+t.a,0)}
+function pigPending(){
+ const t=today(),P=pig(),list=[];
+ const y=dShift(t,-1),we=dShift(weekStart(t),-1),ws=dShift(we,-6),pm=addM(t.slice(0,7),-1),me=dShift(t.slice(0,7)+'-01',-1);
+ const add=(k,p,from,to,sug)=>{if(to>=P.since&&P.seen[k]!==p)list.push({k,p,from,to,sug:r2(Math.max(0,sug))})};
+ add('d',y,y,y,dayLeft(y));
+ add('w',ws,ws,we,[0,1,2,3,4,5,6].reduce((s,i)=>s+dayLeft(dShift(ws,i)),0));
+ const T=totals(pm);add('m',pm,pm+'-01',me,T.inc?T.inc-T.out:0);
+ return list;
+}
+document.querySelector('#tipsCard').insertAdjacentHTML('beforebegin',`<button type="button" class="card pigcard" id="pigcard">${pigSVG('pc1')}<span><span class="mut">${tr('Im Sparschwein')}</span><b class="num" id="pigcs"></b><span class="mut">${tr('Antippen zum Reinschauen')}</span></span></button>`);
+document.body.insertAdjacentHTML('beforeend',`<div class="pigov" id="pigov" hidden><div class="pigin"><h2>${tr('Sparschwein')}</h2><div class="pigbig" id="pigbig">${pigSVG('pc2')}</div>
+<div class="pigsum num" id="pigsum"></div><div class="mut" id="pigpct"></div>
+<div class="g2"><div class="card"><span class="mut">${tr('Diese Woche')}</span><br><b class="num" id="pigw"></b></div><div class="card"><span class="mut">${tr('Diesen Monat')}</span><br><b class="num" id="pigm"></b></div></div>
+<button type="button" class="pri" id="pigadd" style="min-height:52px">${tr('Münzen einwerfen')}</button>
+<label class="mut">${tr('Sparziel')} <input id="piggoal" inputmode="decimal" class="num"></label>
+<div class="card" style="text-align:left"><h2>${tr('Verlauf')}</h2><div id="piglog"></div></div>
+<button type="button" id="pigclose">${tr('Schließen')}</button></div></div>
+<div class="pigov pigq" id="pigq" hidden><form class="pigin" id="pigf" autocomplete="off"><h2 id="pigqh"></h2><p class="mut" id="pigqs"></p><input id="pigamt" inputmode="decimal" aria-label="${tr('Betrag')}"><p class="over" id="pige"></p>
+<button class="pri" id="pigok" style="min-height:52px">${tr('Ins Schwein')}</button><button type="button" id="piglater">${tr('Später')}</button></form></div>`);
+const pigLabel=x=>x.k==='d'?shortD(x.to):x.k==='w'?shortD(x.from)+' – '+shortD(x.to):x.k==='m'?mName(x.from.slice(0,7)):tr('Selbst eingeworfen');
+let pigShown=null;
+function renderPig(){
+ if(!S)return;const P=pig(),tot=pigTotal(),pct=P.goal>0?Math.max(0,tot/P.goal):0,t=today();
+ $('#pigcs').textContent=fm(tot);
+ $('#pigsum').textContent=fm(pigShown===null?tot:pigShown);
+ $('#pigpct').textContent=tr('{p} % vom Sparziel',{p:Math.round(pct*100)});
+ document.querySelectorAll('.fillr').forEach(g=>g.style.transform=`translateY(${140-108*Math.min(1,pct)}px)`);
+ $('#pigw').textContent=fm(pigIn(weekStart(t),dShift(weekStart(t),6)));
+ $('#pigm').textContent=fm(pigIn(t.slice(0,7)+'-01',t.slice(0,7)+'-31'));
+ if(document.activeElement!==$('#piggoal'))$('#piggoal').value=String(P.goal).replace('.',',');
+ $('#piglog').innerHTML=P.log.length?P.log.slice().reverse().map(x=>`<div class="pigrow"><span>${esc(pigLabel(x))}<small class="mut" style="display:block">${x.a<0?tr('Korrektur'):''}</small></span><b class="num">${x.a<0?'−':'+'}${esc(fm(Math.abs(x.a)))}</b><button type="button" class="ib" data-pe="${esc(x.id)}" aria-label="${tr('Bearbeiten')}">✎</button><button type="button" class="ib" data-pd="${esc(x.id)}" aria-label="${tr('Löschen')}">✕</button></div>`).join(''):'<p class="empty">'+tr('Noch leer. Wirf die erste Münze ein!')+'</p>';
+}
+let pigQueue=[],pigNow=null;
+function pigAsk(q){
+ pigNow=q;const edit=q.k==='e',per=q.k==='w'||q.k==='m',have=per?pigIn(q.from,q.to):0;
+ $('#pigqh').textContent=q.k==='d'?tr('Wie viel hast du gestern wirklich gespart?'):q.k==='w'?tr('Wie viel hast du letzte Woche wirklich gespart?'):q.k==='m'?tr('Wie viel hast du im {m} wirklich gespart?',{m:mName(q.from.slice(0,7),{month:'long'})}):tr('Wie viel legst du wirklich weg?');
+ $('#pigqs').innerHTML=edit?esc(pigLabel(q.x)):(have?tr('Schon im Schwein für diese Zeit: {a}. Trag die Gesamtsumme ein, es wird nichts doppelt gezählt.',{a:`<span class="num">${esc(fm(have))}</span>`})+'<br>':'')+tr('Laut App wäre übrig: {a}',{a:`<span class="num">${esc(fm(q.sug))}</span>`});
+ const v=edit?Math.abs(q.x.a):per&&have>0?have:q.sug;
+ $('#pigamt').value=v?String(v).replace('.',','):'';$('#pigamt').placeholder=fm(0);$('#pige').textContent='';$('#pigq').hidden=false;
+}
+const pigNext=()=>{const q=pigQueue.shift();if(q)pigAsk(q);else $('#pigq').hidden=true};
+function pigCheck(){
+ if(!S||S.sample||ti>=0||!$('#hi').hidden||!$('#lock').hidden||!$('#pigq').hidden)return;
+ if(!S.pig){pig();commit(tr('Gespeichert'))}
+ renderPig();pigQueue=pigPending();pigNext();
+}
+let pigAC=null;
+function chime(n){try{pigAC=pigAC||new(window.AudioContext||window.webkitAudioContext)();pigAC.resume();for(let i=0;i<n;i++){const t=pigAC.currentTime+.55+i*.07,o=pigAC.createOscillator(),g=pigAC.createGain();o.type='sine';o.frequency.value=1600+Math.random()*900;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(pigAC.destination);o.start(t);o.stop(t+.2)}}catch(e){}}
+function coinRain(from,to){
+ $('#pigov').hidden=false;$('#pigov').scrollTop=0;
+ pigShown=from;renderPig();
+ /* erst den alten Stand zeigen, dann steigt er */
+ const P=pig(),lv=v=>`translateY(${140-108*Math.min(1,P.goal>0?Math.max(0,v/P.goal):0)}px)`,fills=document.querySelectorAll('.fillr');
+ fills.forEach(g=>{g.style.transition='none';g.style.transform=lv(from);g.getBoundingClientRect();g.style.transition=''});
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,done=()=>{pigShown=null;renderPig()};
+ if(calm||to<=from){done();return}
+ const box=$('#pigbig'),r=box.getBoundingClientRect(),sx=r.left+r.width*.47,sy=r.top+r.height*.26,n=Math.min(24,8+Math.round((to-from)/10));
+ chime(Math.min(n,14));
+ for(let i=0;i<n;i++){
+  const c=document.createElement('i');c.className='coin';document.body.appendChild(c);
+  const x0=Math.random()*innerWidth,y0=innerHeight+30,mx=(x0+sx)/2,my=Math.max(20,sy-90-Math.random()*130);
+  const a=c.animate([{transform:`translate(${x0}px,${y0}px) scale(1.2) rotateY(0deg)`},{transform:`translate(${mx}px,${my}px) scale(1) rotateY(540deg)`,offset:.55},{transform:`translate(${sx}px,${sy}px) scale(.55) rotateY(900deg)`}],{duration:850,delay:i*70,easing:'cubic-bezier(.35,.1,.45,1)',fill:'both'});
+  a.onfinish=()=>{c.remove();box.classList.remove('boing');void box.offsetWidth;box.classList.add('boing')};
+ }
+ setTimeout(()=>{fills.forEach(g=>g.style.transform=lv(to));const t0=performance.now(),step=t=>{const p=Math.min(1,(t-t0)/1100);pigShown=from+(to-from)*p;$('#pigsum').textContent=fm(pigShown);if(p<1)requestAnimationFrame(step);else done()};requestAnimationFrame(step)},600);
+}
+$('#pigf').onsubmit=e=>{
+ e.preventDefault();const q=pigNow,raw=$('#pigamt').value.trim(),v=num(raw);if(!q||!S)return;
+ if(!isFinite(v)){$('#pige').textContent=tr('Gib einen Betrag ein (0 geht auch).');return}
+ const P=pig(),before=pigTotal(),t=today();
+ if(q.k==='e')q.x.a=q.x.a<0?-v:v;
+ else{const a=q.k==='w'||q.k==='m'?r2(v-pigIn(q.from,q.to)):v;if(a)P.log.push({id:uid(),k:q.k,from:q.from,to:q.to,d:t,a});if(q.k!=='x')P.seen[q.k]=q.p}
+ document.activeElement.blur();$('#pigq').hidden=true;commit(tr('Gespeichert'));
+ const after=pigTotal();
+ if(after>before){coinRain(before,after);if(pigQueue.length)setTimeout(()=>{if(S)pigNext()},3200)}else{renderPig();pigNext()}
+};
+$('#piglater').onclick=()=>{pigQueue=[];$('#pigq').hidden=true};
+$('#pigcard').onclick=()=>{renderPig();$('#pigov').hidden=false;$('#pigov').scrollTop=0};
+$('#pigclose').onclick=()=>{$('#pigov').hidden=true};
+$('#pigadd').onclick=()=>{const t=today();pigQueue=[];pigAsk({k:'x',from:t,to:t,sug:r2(Math.max(0,dayLeft(t)))})};
+$('#piggoal').onchange=()=>{const v=num($('#piggoal').value);if(v>0){pig().goal=v;commit(tr('Gespeichert'))}renderPig()};
+$('#piglog').onclick=e=>{
+ const ed=e.target.closest('[data-pe]'),del=e.target.closest('[data-pd]'),P=pig();
+ if(ed){const x=P.log.find(y=>y.id===ed.dataset.pe);if(x){pigQueue=[];pigAsk({k:'e',x})}}
+ else if(del&&armed(del)){P.log=P.log.filter(y=>y.id!==del.dataset.pd);commit(tr('Gespeichert'));renderPig()}
+};
+document.addEventListener('visibilitychange',()=>setTimeout(()=>{if(!S||!$('#lock').hidden){$('#pigov').hidden=true;$('#pigq').hidden=true;pigQueue=[]}else if(!document.hidden)pigCheck()},0));
+
 (async()=>{
  if(!LANGSET){$('#lock').hidden=true;$('#lp').hidden=false;return}
  if(!BLOB){S=RAW;showLock('setup');return}
